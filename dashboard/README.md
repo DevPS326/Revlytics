@@ -5,7 +5,7 @@ operational drivers → actions.**
 
 | File | What it is |
 |---|---|
-| [`powerbi.pbix`](powerbi.pbix) | The finished report with data embedded (10.5 MB). Open it in Power BI Desktop; no refresh needed. |
+| `powerbi.pbix` | The finished report with data embedded (10.5 MB). It is not committed, because it embeds data derived from the Olist dataset. Build it locally from the PBIP. |
 | [`Revlytics.pbip`](Revlytics.pbip) | The same report as a Power BI Project, the source of truth, in plain text. |
 | [`Revlytics.SemanticModel/`](Revlytics.SemanticModel/definition/) | Semantic model in TMDL: 5 tables, 4 relationships, 57 measures |
 | [`Revlytics.Report/`](Revlytics.Report/definition/) | Report in PBIR: 4 pages, 53 visuals, one theme |
@@ -13,7 +13,7 @@ operational drivers → actions.**
 
 ## Opening it
 
-- **Just look:** open `powerbi.pbix` in [Power BI Desktop](https://powerbi.microsoft.com/desktop/) (free, Windows).
+- **Just look:** the four page renders are in [`screenshots/`](screenshots/). The data-embedding `powerbi.pbix` is kept out of the repository.
 - **Work from source:** run `python scripts/powerbi/set_data_folder.py` to point the `DataFolder` parameter at your
   checkout's `data/powerbi\`, then open `Revlytics.pbip` and click **Refresh**. The project was authored in Power BI
   Desktop 2.153 (April 2026). It uses the PBIR report format, which is in preview in that version.
@@ -100,9 +100,11 @@ KPI cards and charts respond to filters. The findings panels are static text des
 5. Screenshots: **File → Export → Export to PDF**; each page was rendered at 2,507 × 1,410 px and cropped to the
    canvas.
 
-To re-check after changing the model: open the report, then run
+To re-check after changing the model, run the end-to-end script. It opens the PBIP, runs a full refresh in Desktop's local engine, exports the 38 KPI measures and closes Desktop without saving. Then reconcile:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/powerbi/export_dax_kpis.ps1
-python src/validate_kpis.py
+powershell -ExecutionPolicy Bypass -File scripts/powerbi/refresh_and_export_dax.ps1
+python src/validate_kpis.py --sql
 ```
+
+This was last run on November 29, 2026 with Power BI Desktop 2.153. All 38 KPIs matched pandas and PostgreSQL, and the export was byte-identical to the committed `kpis_dax.csv`.

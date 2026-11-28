@@ -32,10 +32,16 @@ The resume rounds those figures to 7.9% of orders, 33.7% of revenue, 3.0% repeat
 
 - The local Python pipeline was rerun from all nine source Olist tables, reconstructing **96,478 delivered orders, 93,358 customers and R$15,419,773.75 revenue**.
 - Feature engineering reproduced **12,607 high-value at-risk customers**; a separate check of the star-schema CSVs reproduced the high-value revenue share, repeat rate, late rate and late share of negative reviews.
-- The pandas KPI validation script reported **0 mismatches for 38 comparable saved DAX measures**. This checks **the exported DAX KPI values**, not a fresh execution of Power BI Desktop on another machine.
-- SQL warehouse scripts are implemented but **PostgreSQL execution and three-way SQL–pandas–DAX reconciliation were not verified** in this audit.
+- The pandas KPI validation script reported **0 mismatches for 38 comparable saved DAX measures**. This audit checked **the exported DAX KPI values**, not a fresh execution of Power BI Desktop.
+- At the time of this audit, the SQL warehouse scripts were implemented, but **PostgreSQL execution and three-way SQL–pandas–DAX reconciliation were not verified**.
 
-The original [dashboard screenshots](../dashboard/screenshots/) and [KPI dictionary](../README.md) provide the current public context. Full pipeline source and Power BI artifacts should be checked in alongside the documentation to make the project independently reproducible.
+**Update, November 29, 2026:** both gaps above are closed.
+- The PostgreSQL warehouse was built from the raw CSVs, and its star schema was rebuilt in SQL.
+- The DAX values were freshly executed. The committed `dashboard/Revlytics.pbip` was opened in Power BI Desktop 2.153 and given a full TMSL refresh in its local engine (96,478 fact rows). The 38 KPI measures were then evaluated over ADOMD.
+- `src/validate_kpis.py --sql` reports **38 of 38 KPIs matching across pandas, PostgreSQL and DAX** ([reconciliation](validation/kpi_reconciliation.md)). The fresh DAX export was byte-identical to the saved one.
+- Data-quality tests, KPI traceability and a prioritisation experiment were added. See the README's portfolio release section.
+
+The [dashboard screenshots](../dashboard/screenshots/), the [KPI dictionary](kpi_dictionary.md) and the source in this repository make the project independently reproducible ([steps](portfolio/DEMO.md#reproduce)).
 
 ## Interpretation and limitations
 

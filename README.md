@@ -7,9 +7,22 @@ An e-commerce analytics case study connecting revenue concentration, repeat purc
 
 Brazilian Olist marketplace data, September 2016–August 2018. Project stack: Python, pandas, PostgreSQL, Power BI and DAX.
 
-> **Publication status:** This package contains the dashboard showcase and case-study summary. The Python/SQL source, validation exports and Power BI `.pbix` are not included in this publication yet. The latest project handover reports Python–DAX reconciliation complete; PostgreSQL execution remains pending.
+> **Publication status:** The repository contains the Python pipeline, the PostgreSQL warehouse SQL, the Power BI project (`dashboard/Revlytics.pbip`, TMDL and PBIR), the validation outputs, data-quality tests and a prioritisation experiment. All 38 comparable dashboard KPIs match across pandas, PostgreSQL and DAX. PostgreSQL and DAX were both freshly executed in November 2026. The Olist data and the data-embedding `.pbix` are not committed.
 
-> **Meesho Business Management evidence:** [Verified KPI definitions, reproducible findings, decision recommendations and limitations](docs/RECRUITER_VERIFICATION.md). The submitted-resume claims (96,478 orders, 3.00% repeat purchasing, 12,607 at-risk buyers, 33.7% of revenue from high-value orders, 32.4% negative reviews from late deliveries) have been independently rechecked against the project's local source and saved DAX validation results. No realized business uplift is claimed.
+> **Meesho Business Management evidence:** [Verified KPI definitions, reproducible findings, decision recommendations and limitations](docs/RECRUITER_VERIFICATION.md). The submitted-resume claims (96,478 orders, 3.00% repeat purchasing, 12,607 at-risk buyers, 33.7% of revenue from high-value orders, 32.4% negative reviews from late deliveries) have been independently rechecked against the project's source. That includes the fresh three-engine reconciliation. No realized business uplift is claimed.
+
+## Portfolio release (verification proof)
+
+| What | Evidence |
+|---|---|
+| 38 dashboard KPIs computed by three separately written engines (pandas, PostgreSQL, DAX): 0 mismatches | [KPI reconciliation](docs/validation/kpi_reconciliation.md) · [Architecture](docs/portfolio/ARCHITECTURE.md) |
+| DAX freshly executed: the committed model was refreshed in Power BI Desktop's local engine (96,478 fact rows). The export was byte-identical to the committed one | [`refresh_and_export_dax.ps1`](scripts/powerbi/refresh_and_export_dax.ps1) |
+| Grain, join fan-out, duplicate-review, missing-data and referential-integrity tests, recomputed from raw tables | [`tests/test_data_quality.py`](tests/test_data_quality.py) |
+| KPI traceability from a dashboard number to raw rows, down to a single order | [`src/trace_kpi.py`](src/trace_kpi.py) |
+| Leakage-safe daily late-delivery ranking over 212 days: the model beat oldest-first (+0.28 precision@10) but tied a closest-promise rule, so the rule is recommended | [Experiment](docs/validation/order_risk_experiment.md) |
+| Walkthrough, reproduction steps and interview preparation | [Demo](docs/portfolio/DEMO.md) · [Interview defense](docs/portfolio/INTERVIEW_DEFENSE.md) · [Resume evidence](docs/portfolio/RESUME_EVIDENCE.md) |
+
+**Attribution.** Revlytics is designed and owned by its author (DevPS326). The November 2026 verification work was carried out with an AI coding assistant (Claude Code) under the author's direction and review: the fresh PostgreSQL and DAX reconciliation, tests, KPI traceability and the prioritisation experiment. Each claim above is tied to a script and a recorded run.
 
 ## Executive overview
 
@@ -82,7 +95,7 @@ Historical revenue describes the segment's past value; it is not an amount guara
 | Late share of negative reviews | 32.4% | Late orders with 1–2-star reviews as a share of all 1–2-star reviews |
 | Average review score | 4.16 / 5 | Based on available reviews; missing reviews are not imputed |
 
-The customer dashboard displays corrected Month-1 retention of **0.48%** and Month-3 retention of **0.25%**. Reproducing those headline aggregates requires the source KPI specification, including eligible cohorts, observation windows and aggregation rules. The older 5.45% Month-1 figure was withdrawn in the project handover.
+The customer dashboard displays corrected Month-1 retention of **0.48%** and Month-3 retention of **0.25%**. Both are customer-weighted over eligible cohorts, as defined in [the KPI dictionary](docs/kpi_dictionary.md), and both reconcile across all three engines. The older 5.45% Month-1 figure averaged cohort percentages, which let a one-customer cohort inflate it. It is withdrawn.
 
 ## From findings to experiments
 
@@ -99,14 +112,12 @@ Scenario callouts in the screenshots are explicitly modeled. For example, approx
 
 ## Analytical workflow
 
-The project handover describes the following implementation:
-
-1. Integrate nine Olist CSV datasets with Python and pandas.
-2. Build an order-grain analytical table and a star schema for reporting.
-3. Analyze cohorts, customer RFM segments, category Pareto concentration and fulfillment patterns.
-4. Implement Power BI measures in DAX and compare outputs with pandas.
+1. Integrate nine Olist CSV datasets with Python and pandas (`src/data_pipeline.py`).
+2. Build an order-grain analytical table and a star schema for reporting (`src/build_star_schema.py`).
+3. Analyze cohorts, customer RFM segments, category Pareto concentration and fulfillment patterns (`notebooks/`, `insights.md`).
+4. Implement Power BI measures in DAX (`dashboard/Revlytics.SemanticModel`) and compare outputs with pandas.
 5. Present findings across four dashboard pages and prioritize experiments.
-6. Execute the PostgreSQL warehouse and complete SQL–pandas–DAX reconciliation; this final step is pending in the available handover.
+6. Rebuild the star schema independently in PostgreSQL (`sql/`, `src/warehouse.py`) and reconcile SQL, pandas and DAX (`src/validate_kpis.py --sql`). All 38 comparable KPIs match.
 
 Reported data-quality corrections include deterministic review selection, preserving missing delivery dates and reviews, and fixing frequency scoring that had incorrectly classified one-time buyers as loyal customers.
 
@@ -115,13 +126,14 @@ Reported data-quality corrections include deterministic review selection, preser
 | Artifact or check | Status in this publication |
 |---|---|
 | Four dashboard screenshots | Included under `dashboard/screenshots/` |
-| Case-study README | Included |
-| Python–DAX comparison | Latest handover reports 38 dashboard KPIs with zero mismatches; validation exports not included here |
-| PostgreSQL execution and three-way reconciliation | Pending in the latest handover |
-| Python scripts, SQL, notebooks and processed data | Not included in this package |
-| Interactive Power BI `.pbix` / source project | Reported in the handover, but not included in this package |
+| Python pipeline, SQL warehouse, notebooks | Included (`src/`, `sql/`, `notebooks/`) |
+| Power BI source project (PBIP: TMDL model and PBIR report) | Included under `dashboard/`. The `.pbix` embeds the derived data and is not committed |
+| Three-way reconciliation (pandas, PostgreSQL, DAX) | 38 of 38 KPIs match. PostgreSQL and DAX were freshly executed in November 2026 ([report](docs/validation/kpi_reconciliation.md)) |
+| Data-quality tests and KPI traceability | Included (`tests/`, `src/trace_kpi.py`) |
+| Order-risk prioritisation experiment | Included ([results](docs/validation/order_risk_experiment.md)) |
+| Olist source data and processed outputs | Not committed. Download the dataset and regenerate the outputs ([steps](docs/portfolio/DEMO.md#reproduce)) |
 
-Open the screenshot images to inspect the report at full resolution. They are static previews; interactive filtering and source-level reproduction require the project files listed above.
+The screenshots are static previews. To use interactive filtering, refresh `dashboard/Revlytics.pbip` in Power BI Desktop after running the pipeline.
 
 ## Scope and limitations
 
