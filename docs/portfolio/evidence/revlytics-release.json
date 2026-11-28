@@ -1,0 +1,356 @@
+{
+ "subject": "Revlytics release: fresh three-engine KPI reconciliation (pandas, PostgreSQL, freshly executed DAX), data-quality tests, KPI traceability and a leakage-safe prioritisation experiment",
+ "start_sha": "daf124c",
+ "implementation_sha": "a129399",
+ "method": "Windows laptop. Olist CSVs downloaded locally (not committed). Disposable PostgreSQL 18 cluster on localhost. Power BI Desktop 2.153.1206.0 (April 2026) local Analysis Services engine, driven over ADOMD with a full TMSL refresh. Single runs; times are wall clock.",
+ "evidence_note": "<evidence> is the program evidence directory outside the repository (stdout, stderr and test JSON per run).",
+ "runs": [
+  {
+   "name": "pipeline",
+   "purpose": "Python pipeline from the nine raw Olist tables to the order-grain outputs (data/processed)",
+   "head": "6cea19bde41d0c48401f156ee389c05e2b41dcef",
+   "clean_tracked_source": true,
+   "command": "python -X utf8 src/data_pipeline.py",
+   "exit_code": 0,
+   "timed_out": false,
+   "elapsed_seconds": 13.078,
+   "results": [
+    "orders:  99,441 rows x 8 cols",
+    "customers:  99,441 rows x 5 cols",
+    "[FILTER] Removed 2,963 non-delivered orders. Remaining: 96,478",
+    "[CLEAN] Dropped 0 rows with null revenue.",
+    "PIPELINE SUMMARY - orders_master.csv"
+   ],
+   "failures": []
+  },
+  {
+   "name": "star-schema",
+   "purpose": "star schema build for Power BI (data/powerbi: fact_orders + 4 dimensions)",
+   "head": "6cea19bde41d0c48401f156ee389c05e2b41dcef",
+   "clean_tracked_source": true,
+   "command": "python -X utf8 src/build_star_schema.py",
+   "exit_code": 0,
+   "timed_out": false,
+   "elapsed_seconds": 39.735,
+   "results": [
+    "[OK] fact_orders     96,478 rows x 29 cols",
+    "[OK] dim_customer    93,358 rows x 20 cols",
+    "High-value order threshold (Q3 + 1.5 IQR): R$347.88"
+   ],
+   "failures": []
+  },
+  {
+   "name": "warehouse",
+   "purpose": "PostgreSQL warehouse: raw schema, \\copy load of the raw CSVs, star schema rebuilt in SQL",
+   "head": "6cea19bde41d0c48401f156ee389c05e2b41dcef",
+   "clean_tracked_source": true,
+   "command": "python -X utf8 src/warehouse.py",
+   "exit_code": 0,
+   "timed_out": false,
+   "elapsed_seconds": 20.265,
+   "results": [
+    "[SQL] 01_schema.sql                 0.3s",
+    "[SQL] 02_load_raw.sql              10.8s",
+    "[SQL] 03_analytics_model.sql        7.3s",
+    "[OK] Warehouse ready. Reconcile with: python src/validate_kpis.py --sql"
+   ],
+   "failures": []
+  },
+  {
+   "name": "validate-kpis-sql",
+   "purpose": "first fresh PostgreSQL reconciliation: 38 of 38 KPIs match pandas (DAX side from the saved export at the time)",
+   "head": "6cea19bde41d0c48401f156ee389c05e2b41dcef",
+   "clean_tracked_source": true,
+   "command": "python -X utf8 src/validate_kpis.py --sql",
+   "exit_code": 0,
+   "timed_out": false,
+   "elapsed_seconds": 21.11,
+   "results": [
+    "[OK] docs/validation/kpi_reconciliation.md  (mismatches: 0)"
+   ],
+   "failures": []
+  },
+  {
+   "name": "data-quality-tests",
+   "purpose": "11 grain, fan-out, duplicate, missing-data, referential-integrity and traceability tests",
+   "head": "81db5f6710e3831c4a81aa9991773904425ebe87",
+   "clean_tracked_source": true,
+   "command": "python -X utf8 -m unittest discover -s tests -v",
+   "exit_code": 0,
+   "timed_out": false,
+   "elapsed_seconds": 15.14,
+   "results": [
+    "Ran 11 tests in 4.269s",
+    "OK"
+   ],
+   "failures": []
+  },
+  {
+   "name": "order-risk-experiment",
+   "purpose": "leakage-safe daily top-K late-delivery ranking, 212 test days, paired bootstrap against two baselines",
+   "head": "f4f637d37df3e830598d130222aed031d7277ab4",
+   "clean_tracked_source": true,
+   "command": "python -X utf8 src/order_risk_experiment.py",
+   "exit_code": 0,
+   "timed_out": false,
+   "elapsed_seconds": 56.672,
+   "results": [
+    "risk_model P@10 0.806; closest_promise_first 0.815; oldest_open_first 0.525",
+    "risk minus closest-promise P@10 -0.009 (95% CI -0.028 to +0.012)"
+   ],
+   "failures": [],
+   "records": [
+    {
+     "kind": "order-risk-experiment",
+     "train_pairs": 457228,
+     "train_late_rate": 0.0887,
+     "test_pairs": 557404,
+     "test_days": 212,
+     "test_late_rate": 0.1606,
+     "mean_open_orders_per_day": 2629.3,
+     "results": {
+      "risk_model": {
+       "precision_at_10": 0.8061,
+       "precision_at_25": 0.7498,
+       "precision_at_50": 0.6821,
+       "recall_at_10": 0.041,
+       "recall_at_25": 0.0897,
+       "recall_at_50": 0.1487
+      },
+      "oldest_open_first": {
+       "precision_at_10": 0.525,
+       "precision_at_25": 0.4981,
+       "precision_at_50": 0.4676,
+       "recall_at_10": 0.0277,
+       "recall_at_25": 0.0591,
+       "recall_at_50": 0.1015
+      },
+      "closest_promise_first": {
+       "precision_at_10": 0.8146,
+       "precision_at_25": 0.7594,
+       "precision_at_50": 0.6904,
+       "recall_at_10": 0.0411,
+       "recall_at_25": 0.0871,
+       "recall_at_50": 0.1433
+      },
+      "random_expectation": {
+       "precision_at_10": 0.1425,
+       "precision_at_25": 0.1425,
+       "precision_at_50": 0.1425
+      }
+     },
+     "paired_bootstrap": {
+      "risk_minus_oldest_precision_at_10": {
+       "mean": 0.2811,
+       "ci95": [
+        0.2538,
+        0.3075
+       ]
+      },
+      "risk_minus_oldest_precision_at_25": {
+       "mean": 0.2517,
+       "ci95": [
+        0.2315,
+        0.2717
+       ]
+      },
+      "risk_minus_oldest_precision_at_50": {
+       "mean": 0.2144,
+       "ci95": [
+        0.1986,
+        0.2308
+       ]
+      },
+      "risk_minus_closest_promise_precision_at_10": {
+       "mean": -0.0085,
+       "ci95": [
+        -0.0283,
+        0.0118
+       ]
+      },
+      "risk_minus_closest_promise_precision_at_25": {
+       "mean": -0.0096,
+       "ci95": [
+        -0.0245,
+        0.0053
+       ]
+      },
+      "risk_minus_closest_promise_precision_at_50": {
+       "mean": -0.0083,
+       "ci95": [
+        -0.0192,
+        0.0025
+       ]
+      }
+     },
+     "coefficients": {
+      "age_days": 0.615,
+      "days_to_promise": -0.74,
+      "promised_days": -0.282,
+      "shipped": -0.633,
+      "approval_hours": 0.015,
+      "approved_known": 0.001,
+      "item_value_log": -0.009,
+      "freight_log": 0.16,
+      "n_items": -0.116,
+      "same_state": -0.196,
+      "seller_late_prior": 0.049,
+      "seller_orders_prior_log": 0.006,
+      "category_late_prior": -0.056,
+      "state_late_prior": 0.193
+     },
+     "leakage_controls": [
+      "features use only information timestamped before the decision day",
+      "seller/category/state late rates use deliveries strictly before the decision day",
+      "training pairs limited to deliveries before 2018-01-01; model fit once at the cutoff",
+      "identical open-order population for every strategy",
+      "orders already past their promised date on day d are excluded (their outcome is already known)"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "validate-kpis-fresh-3-engines",
+   "purpose": "three-engine reconciliation right after the first fresh Power BI Desktop refresh and DAX export (only the DataFolder parameter was modified during the run, hence clean_tracked_source false): 0 mismatches",
+   "head": "a2200458a136536e841ac38225b50da9ed6baf1f",
+   "clean_tracked_source": false,
+   "command": "python -X utf8 src/validate_kpis.py --sql",
+   "exit_code": 0,
+   "timed_out": false,
+   "elapsed_seconds": 39.266,
+   "results": [
+    "[OK] docs/validation/kpi_reconciliation.md  (mismatches: 0)"
+   ],
+   "failures": []
+  },
+  {
+   "name": "powerbi-refresh-export",
+   "purpose": "committed refresh_and_export_dax.ps1 end to end: Desktop opened the PBIP, full TMSL refresh (96,478 fact rows), 38 KPI measures exported, DataFolder reset, Desktop closed; export byte-identical to the checked-out committed kpis_dax.csv",
+   "head": "a1293990c88cfa31101fef1bd869829c8b6ead08",
+   "clean_tracked_source": true,
+   "command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/powerbi/refresh_and_export_dax.ps1",
+   "exit_code": 0,
+   "timed_out": false,
+   "elapsed_seconds": 70.188,
+   "results": [
+    "[05:13:43] refreshed: fact_orders rows = 96478",
+    "Exported 38 KPIs from localhost:62881 -> docs/validation/kpis_dax.csv"
+   ],
+   "failures": []
+  },
+  {
+   "name": "data-quality-tests",
+   "purpose": "data-quality tests at the release commit",
+   "head": "a1293990c88cfa31101fef1bd869829c8b6ead08",
+   "clean_tracked_source": true,
+   "command": "python -X utf8 -m unittest discover -s tests -v",
+   "exit_code": 0,
+   "timed_out": false,
+   "elapsed_seconds": 23.125,
+   "results": [
+    "Ran 11 tests in 6.515s",
+    "OK"
+   ],
+   "failures": []
+  },
+  {
+   "name": "kpi-trace-all",
+   "purpose": "six headline KPIs recomputed from raw tables and from the fact table at the release commit",
+   "head": "a1293990c88cfa31101fef1bd869829c8b6ead08",
+   "clean_tracked_source": true,
+   "command": "python -X utf8 src/trace_kpi.py --all",
+   "exit_code": 0,
+   "timed_out": false,
+   "elapsed_seconds": 10.078,
+   "results": [
+    "6 of 6 traced KPIs match (fact vs raw recomputation vs published dictionary)"
+   ],
+   "failures": [],
+   "records": [
+    {
+     "kind": "kpi-traceability",
+     "results": [
+      {
+       "kpi": "total_revenue",
+       "lineage": "SUM(fact_orders.revenue); revenue = SUM(order_items.price) + SUM(order_items.freight_value) per delivered order",
+       "from_fact": 15419773.75,
+       "from_raw": 15419773.75,
+       "published": 15419773.75,
+       "match": true
+      },
+      {
+       "kpi": "total_orders",
+       "lineage": "COUNT(fact_orders.order_id); one row per order with order_status = 'delivered'",
+       "from_fact": 96478.0,
+       "from_raw": 96478.0,
+       "published": 96478.0,
+       "match": true
+      },
+      {
+       "kpi": "unique_customers",
+       "lineage": "COUNT(DISTINCT fact_orders.customer_key); customer_key = customers.customer_unique_id",
+       "from_fact": 93358.0,
+       "from_raw": 93358.0,
+       "published": 93358.0,
+       "match": true
+      },
+      {
+       "kpi": "aov",
+       "lineage": "total_revenue / total_orders",
+       "from_fact": 159.82683876116835,
+       "from_raw": 159.82683876116835,
+       "published": 159.82683876116835,
+       "match": true
+      },
+      {
+       "kpi": "freight_share",
+       "lineage": "SUM(freight_value) / SUM(revenue)",
+       "from_fact": 0.142562120277543,
+       "from_raw": 0.14256212027754295,
+       "published": 0.142562120277543,
+       "match": true
+      },
+      {
+       "kpi": "avg_review_score",
+       "lineage": "AVG(review_score) over delivered orders with a review (missing reviews excluded, not imputed)",
+       "from_fact": 4.155824776692545,
+       "from_raw": 4.155824776692545,
+       "published": 4.155824776692545,
+       "match": true
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "environment": {},
+ "fresh_dax": {
+  "engine": "Power BI Desktop 2.153.1206.0 local Analysis Services engine (localhost, no credentials)",
+  "procedure": "open dashboard/Revlytics.pbip; TMSL {\"refresh\":{\"type\":\"full\"}} on the model database; EVALUATE ROW(\"rows\", COUNTROWS(fact_orders)); evaluate scripts/powerbi/kpi_checks.dax over ADOMD",
+  "runs": [
+   "2026-11-29 04:56 IST (first fresh run, same logic before it was committed)",
+   "2026-11-29 05:12 IST (committed script, run powerbi-refresh-export@a129399)"
+  ],
+  "fact_rows_after_refresh": 96478,
+  "kpis_exported": 38,
+  "export_sha256_crlf": "45222a4254e682ad692ecd69bc6da4d1ade7a93ba51dfad482660a3c1c2dcde5",
+  "identical_to_committed_export": true,
+  "note": "Both fresh exports were byte-identical to the checked-out committed kpis_dax.csv; git reports no content change. This is a fresh execution, not saved-export matching."
+ },
+ "reconciliation": {
+  "kpis_compared": 38,
+  "engines": [
+   "pandas",
+   "PostgreSQL 18",
+   "DAX (fresh)"
+  ],
+  "mismatches": 0,
+  "pandas_only_statistics": 2,
+  "report": "docs/validation/kpi_reconciliation.md"
+ },
+ "limitations": [
+  "Single Windows machine, single Power BI Desktop version; not a Power BI Service deployment.",
+  "Historical public dataset (Olist, Sep 2016 - Aug 2018); observational findings, no intervention run, no realized uplift claimed.",
+  "The DAX path reads the pandas star schema, so it validates measure logic; the SQL path independently validates the upstream transformations."
+ ]
+}
