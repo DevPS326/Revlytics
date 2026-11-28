@@ -1,0 +1,107 @@
+{
+  "kind": "order-risk-experiment",
+  "train_pairs": 457228,
+  "train_late_rate": 0.0887,
+  "test_pairs": 557404,
+  "test_days": 212,
+  "test_late_rate": 0.1606,
+  "mean_open_orders_per_day": 2629.3,
+  "results": {
+    "risk_model": {
+      "precision_at_10": 0.8061,
+      "precision_at_25": 0.7498,
+      "precision_at_50": 0.6821,
+      "recall_at_10": 0.041,
+      "recall_at_25": 0.0897,
+      "recall_at_50": 0.1487
+    },
+    "oldest_open_first": {
+      "precision_at_10": 0.525,
+      "precision_at_25": 0.4981,
+      "precision_at_50": 0.4676,
+      "recall_at_10": 0.0277,
+      "recall_at_25": 0.0591,
+      "recall_at_50": 0.1015
+    },
+    "closest_promise_first": {
+      "precision_at_10": 0.8146,
+      "precision_at_25": 0.7594,
+      "precision_at_50": 0.6904,
+      "recall_at_10": 0.0411,
+      "recall_at_25": 0.0871,
+      "recall_at_50": 0.1433
+    },
+    "random_expectation": {
+      "precision_at_10": 0.1425,
+      "precision_at_25": 0.1425,
+      "precision_at_50": 0.1425
+    }
+  },
+  "paired_bootstrap": {
+    "risk_minus_oldest_precision_at_10": {
+      "mean": 0.2811,
+      "ci95": [
+        0.2538,
+        0.3075
+      ]
+    },
+    "risk_minus_oldest_precision_at_25": {
+      "mean": 0.2517,
+      "ci95": [
+        0.2315,
+        0.2717
+      ]
+    },
+    "risk_minus_oldest_precision_at_50": {
+      "mean": 0.2144,
+      "ci95": [
+        0.1986,
+        0.2308
+      ]
+    },
+    "risk_minus_closest_promise_precision_at_10": {
+      "mean": -0.0085,
+      "ci95": [
+        -0.0283,
+        0.0118
+      ]
+    },
+    "risk_minus_closest_promise_precision_at_25": {
+      "mean": -0.0096,
+      "ci95": [
+        -0.0245,
+        0.0053
+      ]
+    },
+    "risk_minus_closest_promise_precision_at_50": {
+      "mean": -0.0083,
+      "ci95": [
+        -0.0192,
+        0.0025
+      ]
+    }
+  },
+  "coefficients": {
+    "age_days": 0.615,
+    "days_to_promise": -0.74,
+    "promised_days": -0.282,
+    "shipped": -0.633,
+    "approval_hours": 0.015,
+    "approved_known": 0.001,
+    "item_value_log": -0.009,
+    "freight_log": 0.16,
+    "n_items": -0.116,
+    "same_state": -0.196,
+    "seller_late_prior": 0.049,
+    "seller_orders_prior_log": 0.006,
+    "category_late_prior": -0.056,
+    "state_late_prior": 0.193
+  },
+  "leakage_controls": [
+    "features use only information timestamped before the decision day",
+    "seller/category/state late rates use deliveries strictly before the decision day",
+    "training pairs limited to deliveries before 2018-01-01; model fit once at the cutoff",
+    "identical open-order population for every strategy",
+    "orders already past their promised date on day d are excluded (their outcome is already known)"
+  ]
+}
