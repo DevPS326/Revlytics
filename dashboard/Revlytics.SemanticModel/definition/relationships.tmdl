@@ -1,0 +1,16 @@
+relationship ce655793-6482-50fe-a9a8-f07036639045
+	fromColumn: fact_orders.customer_key
+	toColumn: dim_customer.customer_key
+
+relationship 0c8a760a-881e-5aab-91aa-e77d718e3dd6
+	fromColumn: fact_orders.category
+	toColumn: dim_category.category
+
+relationship b2b0d68e-a012-54e6-b748-663209bacaa9
+	fromColumn: fact_orders.state_code
+	toColumn: dim_geography.state_code
+
+relationship d7bfc3c2-9151-5fd0-b6ee-9515baf9a047
+	fromColumn: fact_orders.order_date
+	toColumn: dim_date.date
+

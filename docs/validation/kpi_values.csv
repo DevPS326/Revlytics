@@ -1,0 +1,41 @@
+kpi,label,value
+total_revenue,Total revenue,15419773.75
+total_orders,Delivered orders,96478.0
+unique_customers,Unique customers,93358.0
+aov,Average order value,159.82683876116835
+revenue_per_customer,Revenue per customer,165.1682100087834
+repeat_customers,Repeat customers (2+ orders),2801.0
+repeat_customer_rate,Repeat customer rate,0.03000278497825575
+return_visit_repeat_rate,Customers who ordered on 2+ different days,0.02158358148203689
+repeat_order_revenue_share,Revenue from 2nd+ orders,0.02952441114773166
+m1_retention,Month-1 cohort retention (customer-weighted),0.004827206641135597
+m3_retention,Month-3 cohort retention (customer-weighted),0.0025468582116279993
+high_value_threshold,High-value order threshold (Q3 + 1.5 IQR),347.875
+high_value_order_share,"High-value orders, share of orders",0.07855676941893489
+high_value_revenue_share,"High-value orders, share of revenue",0.3368999710517802
+top10pct_customer_revenue_share,"Top 10% customers, share of revenue",0.38253047973547605
+top10_category_revenue_share,"Top 10 categories, share of revenue",0.6239478928800755
+core_category_count,Categories that make up 80% of revenue,17.0
+sp_revenue_share,"Sao Paulo state, share of revenue",0.37417560358173213
+avg_review_score,Average review score,4.155824776692545
+negative_review_rate,1-2 star review rate,0.12806786877034812
+avg_delivery_days,Average delivery days,12.55816626930652
+median_delivery_days,Median delivery days,10.2
+on_time_rate,On-time delivery rate,0.9322690992018244
+late_rate,Late delivery rate,0.06773090079817559
+avg_review_on_time,"Average review, on-time orders",4.2902742528761335
+avg_review_late,"Average review, late orders",2.2708039492242595
+negative_review_rate_on_time,"1-2 star rate, on-time orders",0.09268472658564672
+negative_review_rate_late,"1-2 star rate, late orders",0.6240401191035888
+avg_promised_days,Average promised delivery days,24.372748191297497
+freight_share,"Freight, share of revenue",0.142562120277543
+mom_revenue_growth_aug_2018,"MoM revenue growth, Aug 2018 vs Jul 2018",-0.041170792252026134
+yoy_revenue_growth_jan_aug,"Revenue growth, Jan-Aug 2018 vs Jan-Aug 2017",1.4335826049611442
+seg_champions,RFM: Champions,1230.0
+seg_at_risk_repeaters,RFM: At-Risk Repeaters,1571.0
+seg_high_value_new,RFM: High-Value New,8960.0
+seg_high_value_at_risk,RFM: High-Value At Risk,12607.0
+seg_standard_new,RFM: Standard New,27787.0
+seg_hibernating,RFM: Hibernating,41203.0
+revenue_skewness,Order revenue skewness (pandas only),9.368444372157535
+delivery_review_correlation,"Pearson r, delivery days vs review (pandas only)",-0.33405271839188166

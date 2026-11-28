@@ -1,0 +1,42 @@
+/// One row per Brazilian state (27).
+table dim_geography
+	lineageTag: 2ebca4be-3b69-5ae9-8582-a6cea02c0f03
+
+	/// Two-letter state code
+	column state_code
+		dataType: string
+		lineageTag: 87c81f54-c306-5254-8784-d21297526529
+		summarizeBy: none
+		sourceColumn: state_code
+
+		annotation SummarizationSetBy = User
+
+	column state_name
+		dataType: string
+		lineageTag: e3e745e3-0014-53d0-85d2-4625c5d1ec61
+		summarizeBy: none
+		sourceColumn: state_name
+
+		annotation SummarizationSetBy = User
+
+	/// IBGE macro-region
+	column region
+		dataType: string
+		lineageTag: c65d6511-83a0-53a6-8171-9f6bd3ff215c
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = User
+
+	partition dim_geography = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_geography.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"state_code", type text}, {"state_name", type text}, {"region", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,6 @@
+/// Folder containing the star-schema CSVs (data/powerbi/ in the repository). Must end with a backslash.
+expression DataFolder = "C:\Revlytics\data\powerbi\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 67f2592e-990b-5d3a-832f-e98b51fefb85
+
+	annotation PBI_ResultType = Text
+

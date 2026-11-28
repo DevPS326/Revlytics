@@ -1,0 +1,318 @@
+/// One row per delivered order (96,478). Grain: order_id.
+table fact_orders
+	lineageTag: 5ef56055-290e-569b-9cf0-cc80c12f5d25
+
+	/// Olist order identifier
+	column order_id
+		dataType: string
+		lineageTag: 06b18307-03d2-5a10-84b4-031df59f93d7
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = User
+
+	/// customer_unique_id (FK to dim_customer)
+	column customer_key
+		dataType: string
+		isHidden
+		lineageTag: a31c2df4-2d75-5fde-bd72-e502a0301f04
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = User
+
+	/// Purchase date (FK to dim_date)
+	column order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		isHidden
+		lineageTag: 2a5cea4c-5355-515f-acb0-cfc6e1fd9346
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Primary product category (FK to dim_category)
+	column category
+		dataType: string
+		isHidden
+		lineageTag: 66884f7f-0f50-57d4-8b17-510e5a7c7c70
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = User
+
+	/// Customer state (FK to dim_geography)
+	column state_code
+		dataType: string
+		isHidden
+		lineageTag: 7bba62de-15db-598c-b0e5-f2ab54dc9495
+		summarizeBy: none
+		sourceColumn: state_code
+
+		annotation SummarizationSetBy = User
+
+	/// Payment method that paid the largest share
+	column payment_type
+		dataType: string
+		lineageTag: 26d79ca2-336e-5a92-86c9-d560a479e7ee
+		summarizeBy: none
+		sourceColumn: payment_type
+
+		annotation SummarizationSetBy = User
+
+	/// Max installments on the order
+	column payment_installments
+		dataType: int64
+		formatString: #,0
+		lineageTag: 1e444861-1f05-5fe4-957d-e6715c19d619
+		summarizeBy: none
+		sourceColumn: payment_installments
+
+		annotation SummarizationSetBy = User
+
+	/// Amount paid (includes installment interest)
+	column payment_value
+		dataType: double
+		formatString: "R$"#,0.00
+		isHidden
+		lineageTag: ff745e3d-c17d-5da0-a920-c797e2e3d42c
+		summarizeBy: none
+		sourceColumn: payment_value
+
+		annotation SummarizationSetBy = User
+
+	/// Number of line items
+	column items
+		dataType: int64
+		formatString: #,0
+		lineageTag: 6828e978-00d3-5485-84e0-47bef2bea339
+		summarizeBy: none
+		sourceColumn: items
+
+		annotation SummarizationSetBy = User
+
+	/// Sum of item prices
+	column item_value
+		dataType: double
+		formatString: "R$"#,0.00
+		isHidden
+		lineageTag: a381916f-a516-5e86-8aa1-5abee127af44
+		summarizeBy: none
+		sourceColumn: item_value
+
+		annotation SummarizationSetBy = User
+
+	/// Sum of freight charges
+	column freight_value
+		dataType: double
+		formatString: "R$"#,0.00
+		isHidden
+		lineageTag: 91894b1a-a00d-5084-8482-428c2b21be02
+		summarizeBy: none
+		sourceColumn: freight_value
+
+		annotation SummarizationSetBy = User
+
+	/// Item price + freight
+	column revenue
+		dataType: double
+		formatString: "R$"#,0.00
+		isHidden
+		lineageTag: 3bade8ed-4b9f-59b4-afcf-003013cf8333
+		summarizeBy: none
+		sourceColumn: revenue
+
+		annotation SummarizationSetBy = User
+
+	/// Date delivered to the customer
+	column delivered_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 36b6d23e-4259-53f5-9ab6-75103d9a962d
+		summarizeBy: none
+		sourceColumn: delivered_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Delivery date promised at purchase
+	column estimated_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 0b059eac-4cd6-59c5-aedf-67f6a5bdc646
+		summarizeBy: none
+		sourceColumn: estimated_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Days from purchase to delivery
+	column delivery_days
+		dataType: double
+		formatString: 0.0
+		isHidden
+		lineageTag: 3c356e73-3ebf-5911-823f-ab1f0948bb19
+		summarizeBy: none
+		sourceColumn: delivery_days
+
+		annotation SummarizationSetBy = User
+
+	/// Days from purchase to promised date
+	column promised_days
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: 88800ab5-0352-5777-a112-b365726a35f9
+		summarizeBy: none
+		sourceColumn: promised_days
+
+		annotation SummarizationSetBy = User
+
+	/// Latest review score (1-5); blank if no review
+	column review_score
+		dataType: int64
+		formatString: #,0
+		lineageTag: 8671cd8e-d86c-5076-84f4-54ce4cf5e416
+		summarizeBy: none
+		sourceColumn: review_score
+
+		annotation SummarizationSetBy = User
+
+	/// 1 = customer's first order
+	column customer_order_seq
+		dataType: int64
+		formatString: #,0
+		lineageTag: 855beca0-c37e-5462-8b90-7cc023114864
+		summarizeBy: none
+		sourceColumn: customer_order_seq
+
+		annotation SummarizationSetBy = User
+
+	/// Calendar months since the customer's first order
+	column months_since_first
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9a019ce8-a2c1-535d-886d-eb1b53cdbb44
+		summarizeBy: none
+		sourceColumn: months_since_first
+
+		annotation SummarizationSetBy = User
+
+	/// Delivered date minus promised date (negative = early)
+	column days_late
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: 19c92afd-efc2-5062-bb02-909771aaf160
+		summarizeBy: none
+		sourceColumn: days_late
+
+		annotation SummarizationSetBy = User
+
+	/// 1 if delivered on a day after the promised date
+	column is_late
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: 32156e60-d96b-574f-b519-7fe73385efa6
+		summarizeBy: none
+		sourceColumn: is_late
+
+		annotation SummarizationSetBy = User
+
+	/// On time / Late / No delivery date
+	column delivery_status
+		dataType: string
+		lineageTag: 098b751f-d081-53fc-87e9-1bb8c283bcfe
+		summarizeBy: none
+		sourceColumn: delivery_status
+		sortByColumn: delivery_status_order
+
+		annotation SummarizationSetBy = User
+
+	column delivery_status_order
+		dataType: int64
+		isHidden
+		lineageTag: 3bab51de-b5cc-5615-8543-3a8e26ec918e
+		summarizeBy: none
+		sourceColumn: delivery_status_order
+
+		annotation SummarizationSetBy = User
+
+	/// Delivery time band
+	column delivery_bucket
+		dataType: string
+		lineageTag: a486d497-b1b1-552a-b18d-1b3f252c6010
+		summarizeBy: none
+		sourceColumn: delivery_bucket
+		sortByColumn: delivery_bucket_order
+
+		annotation SummarizationSetBy = User
+
+	column delivery_bucket_order
+		dataType: int64
+		isHidden
+		lineageTag: 377a8451-2df0-5548-adc0-95d69430472c
+		summarizeBy: none
+		sourceColumn: delivery_bucket_order
+
+		annotation SummarizationSetBy = User
+
+	/// 1 if revenue > R$347.88 (Q3 + 1.5 IQR)
+	column is_high_value
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: 164080cd-47bf-54c7-856e-b91a10325f23
+		summarizeBy: none
+		sourceColumn: is_high_value
+
+		annotation SummarizationSetBy = User
+
+	/// Order value band
+	column value_band
+		dataType: string
+		lineageTag: 170e600d-dbad-554a-9c84-300e762d1d33
+		summarizeBy: none
+		sourceColumn: value_band
+		sortByColumn: value_band_order
+
+		annotation SummarizationSetBy = User
+
+	column value_band_order
+		dataType: int64
+		isHidden
+		lineageTag: cfe12143-45e6-5432-a40e-e8eda5375b53
+		summarizeBy: none
+		sourceColumn: value_band_order
+
+		annotation SummarizationSetBy = User
+
+	/// 1 for the customer's first order
+	column is_first_order
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: 82346de3-3b6e-543b-845f-6eb298e5d098
+		summarizeBy: none
+		sourceColumn: is_first_order
+
+		annotation SummarizationSetBy = User
+
+	partition fact_orders = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_orders.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"order_id", type text}, {"customer_key", type text}, {"order_date", type date}, {"category", type text}, {"state_code", type text}, {"payment_type", type text}, {"payment_installments", Int64.Type}, {"payment_value", type number}, {"items", Int64.Type}, {"item_value", type number}, {"freight_value", type number}, {"revenue", type number}, {"delivered_date", type date}, {"estimated_date", type date}, {"delivery_days", type number}, {"promised_days", Int64.Type}, {"review_score", Int64.Type}, {"customer_order_seq", Int64.Type}, {"months_since_first", Int64.Type}, {"days_late", Int64.Type}, {"is_late", Int64.Type}, {"delivery_status", type text}, {"delivery_status_order", Int64.Type}, {"delivery_bucket", type text}, {"delivery_bucket_order", Int64.Type}, {"is_high_value", Int64.Type}, {"value_band", type text}, {"value_band_order", Int64.Type}, {"is_first_order", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

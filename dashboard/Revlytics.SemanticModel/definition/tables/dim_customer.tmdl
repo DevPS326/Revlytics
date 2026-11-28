@@ -1,0 +1,223 @@
+/// One row per customer_unique_id (93,358) with RFM v2 segment, as of 30 Aug 2018.
+table dim_customer
+	lineageTag: c912a68f-f273-5423-b8a6-7284604aff36
+
+	/// customer_unique_id
+	column customer_key
+		dataType: string
+		isHidden
+		lineageTag: 4d395dee-1f7c-57c4-8ba5-316c05549d58
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = User
+
+	column first_order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: dd901e8e-4a69-593b-9f94-bdae7edea404
+		summarizeBy: none
+		sourceColumn: first_order_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column last_order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: b8f2dd8e-db0c-54b0-b3ed-d45c00002adf
+		summarizeBy: none
+		sourceColumn: last_order_date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Month of first purchase
+	column cohort_month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 2645d593-10c5-5c3f-92e6-53571801cc5f
+		summarizeBy: none
+		sourceColumn: cohort_month
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Delivered orders (frequency)
+	column orders
+		dataType: int64
+		formatString: #,0
+		lineageTag: 954e727f-f421-5f6f-9bf8-2cd903c9573d
+		summarizeBy: none
+		sourceColumn: orders
+
+		annotation SummarizationSetBy = User
+
+	/// Revenue across all orders (monetary)
+	column lifetime_revenue
+		dataType: double
+		formatString: "R$"#,0.00
+		isHidden
+		lineageTag: 5d6aee1a-a53f-5da7-8565-95df42dc3379
+		summarizeBy: none
+		sourceColumn: lifetime_revenue
+
+		annotation SummarizationSetBy = User
+
+	/// Days since last order at the snapshot date
+	column recency_days
+		dataType: int64
+		formatString: #,0
+		lineageTag: c8d92fde-1438-53f6-9640-b6781d9306b8
+		summarizeBy: none
+		sourceColumn: recency_days
+
+		annotation SummarizationSetBy = User
+
+	/// One-time / Repeat (2 orders) / Loyal (3+ orders)
+	column customer_type
+		dataType: string
+		lineageTag: 42f7cc83-d880-5c99-a94f-1fb4fbb795aa
+		summarizeBy: none
+		sourceColumn: customer_type
+		sortByColumn: customer_type_order
+
+		annotation SummarizationSetBy = User
+
+	column customer_type_order
+		dataType: int64
+		isHidden
+		lineageTag: caae53b7-b12a-55c4-a75d-f18e72db81d1
+		summarizeBy: none
+		sourceColumn: customer_type_order
+
+		annotation SummarizationSetBy = User
+
+	/// 1 if 2+ orders
+	column is_repeat
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: a6c05e7b-16c0-5dea-84e2-17ddb3d5c324
+		summarizeBy: none
+		sourceColumn: is_repeat
+
+		annotation SummarizationSetBy = User
+
+	/// Distinct days with an order
+	column purchase_days
+		dataType: int64
+		formatString: #,0
+		lineageTag: 0ba762a3-93e0-5d4d-8639-cf89d69b694f
+		summarizeBy: none
+		sourceColumn: purchase_days
+
+		annotation SummarizationSetBy = User
+
+	/// 1 if orders on 2+ different days
+	column is_return_visitor
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: c93cf236-40ff-563f-810e-8091815d3a02
+		summarizeBy: none
+		sourceColumn: is_return_visitor
+
+		annotation SummarizationSetBy = User
+
+	/// 1 if last order within 180 days
+	column is_active
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: d2dc2a49-edef-5eea-92fc-dd8fcb521d2b
+		summarizeBy: none
+		sourceColumn: is_active
+
+		annotation SummarizationSetBy = User
+
+	/// Recency quartile score (4 = most recent)
+	column r_score
+		dataType: int64
+		formatString: #,0
+		lineageTag: 31161214-c7dd-5868-a48b-55c408a8ffb9
+		summarizeBy: none
+		sourceColumn: r_score
+
+		annotation SummarizationSetBy = User
+
+	/// Frequency score = orders capped at 3
+	column f_score
+		dataType: int64
+		formatString: #,0
+		lineageTag: 53cfca83-b131-5b78-ac53-a6fa310cf02e
+		summarizeBy: none
+		sourceColumn: f_score
+
+		annotation SummarizationSetBy = User
+
+	/// Monetary quartile score (4 = top 25%)
+	column m_score
+		dataType: int64
+		formatString: #,0
+		lineageTag: 21628a61-16e9-54b4-9e6d-91dcd6cd3709
+		summarizeBy: none
+		sourceColumn: m_score
+
+		annotation SummarizationSetBy = User
+
+	/// RFM v2 segment
+	column rfm_segment
+		dataType: string
+		lineageTag: d043b943-9b1e-5bda-858d-f76f53459f27
+		summarizeBy: none
+		sourceColumn: rfm_segment
+		sortByColumn: rfm_segment_order
+
+		annotation SummarizationSetBy = User
+
+	column rfm_segment_order
+		dataType: int64
+		isHidden
+		lineageTag: 5e4992f5-bc5f-5def-a2d2-fc2574aa8177
+		summarizeBy: none
+		sourceColumn: rfm_segment_order
+
+		annotation SummarizationSetBy = User
+
+	/// Lifetime-revenue decile (1 = top 10%)
+	column value_decile
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: 3224d8f1-2b0d-56df-aeb6-a25681bd735d
+		summarizeBy: none
+		sourceColumn: value_decile
+
+		annotation SummarizationSetBy = User
+
+	/// Customer value decile
+	column value_decile_label
+		dataType: string
+		lineageTag: 67dd5384-504f-5920-9dcd-4b720397b4d2
+		summarizeBy: none
+		sourceColumn: value_decile_label
+		sortByColumn: value_decile
+
+		annotation SummarizationSetBy = User
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_customer.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"customer_key", type text}, {"first_order_date", type date}, {"last_order_date", type date}, {"cohort_month", type date}, {"orders", Int64.Type}, {"lifetime_revenue", type number}, {"recency_days", Int64.Type}, {"customer_type", type text}, {"customer_type_order", Int64.Type}, {"is_repeat", Int64.Type}, {"purchase_days", Int64.Type}, {"is_return_visitor", Int64.Type}, {"is_active", Int64.Type}, {"r_score", Int64.Type}, {"f_score", Int64.Type}, {"m_score", Int64.Type}, {"rfm_segment", type text}, {"rfm_segment_order", Int64.Type}, {"value_decile", Int64.Type}, {"value_decile_label", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

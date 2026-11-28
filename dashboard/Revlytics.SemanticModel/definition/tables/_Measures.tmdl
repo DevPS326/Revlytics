@@ -1,0 +1,432 @@
+/// Measure table: all KPIs live here as measures (no implicit measures).
+table _Measures
+	lineageTag: 9da56cbb-a6e7-51c4-9318-c55f9b21f72c
+
+	/// Item price + freight across delivered orders.
+	measure 'Total Revenue' = SUM ( fact_orders[revenue] )
+		formatString: "R$"#,0
+		displayFolder: 1. Revenue
+		lineageTag: 1c8a448e-374e-52bb-938c-354f84e89a40
+
+	/// Delivered orders.
+	measure 'Total Orders' = COUNTROWS ( fact_orders )
+		formatString: #,0
+		displayFolder: 1. Revenue
+		lineageTag: f10fdcad-b1b8-5e3a-8e1e-f8b05242305f
+
+	/// Revenue per delivered order.
+	measure 'Average Order Value' = DIVIDE ( [Total Revenue], [Total Orders] )
+		formatString: "R$"#,0.00
+		displayFolder: 1. Revenue
+		lineageTag: f42ca11f-4f9d-5059-93b2-9c89d00521f3
+
+	/// Revenue per unique customer.
+	measure 'Revenue per Customer' = DIVIDE ( [Total Revenue], [Unique Customers] )
+		formatString: "R$"#,0.00
+		displayFolder: 1. Revenue
+		lineageTag: 168c114a-b961-5a56-b84b-16051e540e18
+
+	/// Revenue in the prior month.
+	measure 'Revenue Previous Month' = CALCULATE ( [Total Revenue], DATEADD ( dim_date[date], -1, MONTH ) )
+		formatString: "R$"#,0
+		displayFolder: 1. Revenue
+		lineageTag: aa725a76-d127-599a-9e02-6815680dfe24
+
+	/// Month-over-month revenue growth; use with a month axis.
+	measure 'MoM Revenue Growth %' =
+			VAR CurrentRevenue = [Total Revenue]
+			VAR PreviousRevenue = [Revenue Previous Month]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( CurrentRevenue ) && NOT ISBLANK ( PreviousRevenue ),
+			        DIVIDE ( CurrentRevenue - PreviousRevenue, PreviousRevenue )
+			    )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1. Revenue
+		lineageTag: 42adc97c-5246-5932-8494-5da5ca630c25
+
+	/// Latest month in the data (Aug 2018) vs the prior month, for KPI cards.
+	measure 'Latest Month MoM Growth %' =
+			VAR LastOrderDate = MAX ( fact_orders[order_date] )
+			VAR LastMonth = EOMONTH ( LastOrderDate, -1 ) + 1
+			VAR CurrentRevenue = CALCULATE ( [Total Revenue], dim_date[month_start] = LastMonth )
+			VAR PreviousRevenue = CALCULATE ( [Total Revenue], dim_date[month_start] = EDATE ( LastMonth, -1 ) )
+			RETURN
+			    DIVIDE ( CurrentRevenue - PreviousRevenue, PreviousRevenue )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1. Revenue
+		lineageTag: d8928d29-754f-5a95-b405-86adddcf0327
+
+	/// Jan-Aug 2018 revenue vs Jan-Aug 2017 (latest year-to-date vs same period last year).
+	measure 'Revenue Growth YTD vs PY %' =
+			VAR LastOrderDate = CALCULATE ( MAX ( fact_orders[order_date] ), REMOVEFILTERS ( dim_date ) )
+			VAR YearStart = DATE ( YEAR ( LastOrderDate ), 1, 1 )
+			VAR PeriodEnd = EOMONTH ( LastOrderDate, 0 )
+			VAR CurrentYTD = CALCULATE ( [Total Revenue], DATESBETWEEN ( dim_date[date], YearStart, PeriodEnd ) )
+			VAR PriorYTD =
+			    CALCULATE ( [Total Revenue], DATESBETWEEN ( dim_date[date], EDATE ( YearStart, -12 ), EOMONTH ( PeriodEnd, -12 ) ) )
+			RETURN
+			    DIVIDE ( CurrentYTD - PriorYTD, PriorYTD )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1. Revenue
+		lineageTag: c06f1a3b-4d07-5419-87e3-b46b3d8197bf
+
+	/// Freight charged to customers.
+	measure 'Freight Revenue' = SUM ( fact_orders[freight_value] )
+		formatString: "R$"#,0
+		displayFolder: 1. Revenue
+		lineageTag: 8e89da32-fe73-5998-a1e6-60e759f1e8a9
+
+	/// Freight as a share of revenue.
+	measure 'Freight Share %' = DIVIDE ( [Freight Revenue], [Total Revenue] )
+		formatString: 0.0%
+		displayFolder: 1. Revenue
+		lineageTag: 60ab6867-7683-5eb0-afb2-77ce7613273c
+
+	/// Share of the revenue shown in the visual.
+	measure 'Revenue Share %' = DIVIDE ( [Total Revenue], CALCULATE ( [Total Revenue], ALLSELECTED () ) )
+		formatString: 0.0%
+		displayFolder: 1. Revenue
+		lineageTag: 99ff54e2-0647-5a74-899d-a40e5e6340f4
+
+	/// Share of the orders shown in the visual.
+	measure 'Order Share %' = DIVIDE ( [Total Orders], CALCULATE ( [Total Orders], ALLSELECTED () ) )
+		formatString: 0.0%
+		displayFolder: 1. Revenue
+		lineageTag: 8d82ac8c-b036-58b2-baab-63a29ebd70a4
+
+	/// Tukey upper fence of order revenue (Q3 + 1.5 IQR), full period.
+	measure 'High-Value Order Threshold' =
+			VAR Q1 = CALCULATE ( PERCENTILE.INC ( fact_orders[revenue], 0.25 ), REMOVEFILTERS () )
+			VAR Q3 = CALCULATE ( PERCENTILE.INC ( fact_orders[revenue], 0.75 ), REMOVEFILTERS () )
+			RETURN
+			    Q3 + 1.5 * ( Q3 - Q1 )
+		formatString: "R$"#,0.00
+		displayFolder: 2. Concentration
+		lineageTag: 28d30cc5-3ed6-5adb-a0e7-8e0328989800
+
+	/// Orders above the threshold.
+	measure 'High-Value Orders' = CALCULATE ( [Total Orders], fact_orders[is_high_value] = 1 )
+		formatString: #,0
+		displayFolder: 2. Concentration
+		lineageTag: 7dfc235e-11ae-589b-b322-83138f629ba5
+
+	/// Revenue from high-value orders.
+	measure 'High-Value Revenue' = CALCULATE ( [Total Revenue], fact_orders[is_high_value] = 1 )
+		formatString: "R$"#,0
+		displayFolder: 2. Concentration
+		lineageTag: 6ea4080c-a11e-568a-a5f4-8e3b541b7fcf
+
+	/// Share of orders above the threshold.
+	measure 'High-Value Order Share %' = DIVIDE ( [High-Value Orders], [Total Orders] )
+		formatString: 0.0%
+		displayFolder: 2. Concentration
+		lineageTag: 3823b2d5-0df3-5745-8c4a-af13d57f2d7e
+
+	/// Share of revenue from high-value orders.
+	measure 'High-Value Revenue Share %' = DIVIDE ( [High-Value Revenue], [Total Revenue] )
+		formatString: 0.0%
+		displayFolder: 2. Concentration
+		lineageTag: 00dee941-ca96-5ef6-a8e2-71ab4e1d3c0d
+
+	/// Revenue share of the top lifetime-revenue decile of customers.
+	measure 'Top 10% Customers Revenue Share %' = DIVIDE ( CALCULATE ( [Total Revenue], dim_customer[value_decile] = 1 ), [Total Revenue] )
+		formatString: 0.0%
+		displayFolder: 2. Concentration
+		lineageTag: f1270e2a-1b92-5bc3-b855-dc02ca5c3444
+
+	/// Categories with orders (excludes Uncategorised).
+	measure 'Product Categories' = CALCULATE ( DISTINCTCOUNT ( fact_orders[category] ), fact_orders[category] <> "unknown" )
+		formatString: #,0
+		displayFolder: 2. Concentration
+		lineageTag: e1fa52c7-832c-59e2-aa79-ed481bd046ca
+
+	/// Share of revenue from the ten largest categories.
+	measure 'Top 10 Categories Revenue Share %' =
+			VAR Top10 =
+			    TOPN ( 10, FILTER ( ALL ( dim_category ), dim_category[category] <> "unknown" ), [Total Revenue], DESC )
+			RETURN
+			    DIVIDE ( CALCULATE ( [Total Revenue], Top10 ), [Total Revenue] )
+		formatString: 0.0%
+		displayFolder: 2. Concentration
+		lineageTag: 0958b8e9-7cf1-59a6-87f1-748a674cb982
+
+	/// Number of largest categories needed to reach 80% of categorised revenue.
+	measure 'Categories to 80% of Revenue' =
+			VAR Categories =
+			    ADDCOLUMNS (
+			        FILTER ( ALL ( dim_category ), dim_category[category] <> "unknown" ),
+			        "@Revenue", [Total Revenue]
+			    )
+			VAR TotalRevenue = SUMX ( Categories, [@Revenue] )
+			VAR WithShareBefore =
+			    ADDCOLUMNS (
+			        Categories,
+			        "@Before",
+			            VAR ThisRevenue = [@Revenue]
+			            RETURN SUMX ( FILTER ( Categories, [@Revenue] > ThisRevenue ), [@Revenue] )
+			    )
+			RETURN
+			    COUNTROWS ( FILTER ( WithShareBefore, [@Revenue] > 0 && DIVIDE ( [@Before], TotalRevenue ) < 0.8 ) )
+		formatString: #,0
+		displayFolder: 2. Concentration
+		lineageTag: 5a2f7594-560e-5065-8257-8e80d15d3d0d
+
+	/// Category share of total revenue.
+	measure 'Category Revenue Share %' = DIVIDE ( [Total Revenue], CALCULATE ( [Total Revenue], REMOVEFILTERS ( dim_category ) ) )
+		formatString: 0.0%
+		displayFolder: 2. Concentration
+		lineageTag: a9776ddb-2423-5eda-bfc2-4ccdf0289f56
+
+	/// Pareto: cumulative share of categorised revenue up to this category (ranked by revenue).
+	measure 'Cumulative Revenue Share %' =
+			VAR CurrentRevenue = [Total Revenue]
+			VAR Categories =
+			    ADDCOLUMNS (
+			        FILTER ( ALL ( dim_category ), dim_category[category] <> "unknown" ),
+			        "@Revenue", [Total Revenue]
+			    )
+			VAR TotalRevenue = SUMX ( Categories, [@Revenue] )
+			VAR Cumulative = SUMX ( FILTER ( Categories, [@Revenue] >= CurrentRevenue ), [@Revenue] )
+			RETURN
+			    IF ( HASONEVALUE ( dim_category[category] ) && NOT ISBLANK ( CurrentRevenue ), DIVIDE ( Cumulative, TotalRevenue ) )
+		formatString: 0.0%
+		displayFolder: 2. Concentration
+		lineageTag: 760bb4de-27e5-538b-aa30-25d43f9f2f95
+
+	/// Distinct customer_unique_id.
+	measure 'Unique Customers' = DISTINCTCOUNT ( fact_orders[customer_key] )
+		formatString: #,0
+		displayFolder: 3. Customers
+		lineageTag: 68a9fa5b-d007-5e5e-b1ce-6d7f1589b98a
+
+	/// Customers with 2+ delivered orders in the current context.
+	measure 'Repeat Customers' =
+			COUNTROWS (
+			    FILTER ( VALUES ( fact_orders[customer_key] ), CALCULATE ( COUNTROWS ( fact_orders ) ) >= 2 )
+			)
+		formatString: #,0
+		displayFolder: 3. Customers
+		lineageTag: 49b6cb88-6867-53f6-a757-ac2adaee1f8a
+
+	/// Repeat customers / unique customers.
+	measure 'Repeat Customer Rate %' = DIVIDE ( [Repeat Customers], [Unique Customers] )
+		formatString: 0.00%
+		displayFolder: 3. Customers
+		lineageTag: a4eb6465-6489-5e01-b081-c5e906a983a7
+
+	/// Customers who ordered on 2+ different days (excludes same-day split baskets).
+	measure 'Return-Visit Customers' =
+			COUNTROWS (
+			    FILTER ( VALUES ( fact_orders[customer_key] ), CALCULATE ( DISTINCTCOUNT ( fact_orders[order_date] ) ) >= 2 )
+			)
+		formatString: #,0
+		displayFolder: 3. Customers
+		lineageTag: fa9c931d-9970-5a06-ab46-d3ca1fcbfbf9
+
+	/// Share of customers who came back on a later day.
+	measure 'Return-Visit Rate %' = DIVIDE ( [Return-Visit Customers], [Unique Customers] )
+		formatString: 0.00%
+		displayFolder: 3. Customers
+		lineageTag: 9bc30de7-d379-5948-9d02-f045ea4522e0
+
+	/// Customers whose first-ever order falls in the current context.
+	measure 'New Customers' = CALCULATE ( [Unique Customers], fact_orders[is_first_order] = 1 )
+		formatString: #,0
+		displayFolder: 3. Customers
+		lineageTag: 294bc35c-4da9-5940-82e8-9eb7ba377907
+
+	/// Share of revenue from customers' 2nd and later orders.
+	measure 'Repeat Order Revenue Share %' = DIVIDE ( CALCULATE ( [Total Revenue], fact_orders[customer_order_seq] >= 2 ), [Total Revenue] )
+		formatString: 0.00%
+		displayFolder: 3. Customers
+		lineageTag: 7dfee16b-13c7-524c-8d89-b6406757187c
+
+	/// Share of customers (use with dim_customer attributes).
+	measure 'Customer Share %' = DIVIDE ( [Unique Customers], CALCULATE ( [Unique Customers], REMOVEFILTERS ( dim_customer ) ) )
+		formatString: 0.0%
+		displayFolder: 3. Customers
+		lineageTag: a3eece1d-1f02-5773-a2b8-2673b3ae16a5
+
+	/// Share of revenue (use with dim_customer attributes).
+	measure 'Customer Revenue Share %' = DIVIDE ( [Total Revenue], CALCULATE ( [Total Revenue], REMOVEFILTERS ( dim_customer ) ) )
+		formatString: 0.0%
+		displayFolder: 3. Customers
+		lineageTag: 9d1a762d-de06-5291-8662-229e376ca60c
+
+	/// First day of the last month with orders.
+	measure 'Last Data Month' = CALCULATE ( EOMONTH ( MAX ( fact_orders[order_date] ), -1 ) + 1, REMOVEFILTERS () )
+		formatString: mmm yyyy
+		displayFolder: 3. Customers
+		lineageTag: 1eabbc7a-d1e0-5609-a149-abf166051958
+
+	/// Customers whose first order was in the cohort month.
+	measure 'Cohort Size' = CALCULATE ( [Unique Customers], fact_orders[months_since_first] = 0 )
+		formatString: #,0
+		displayFolder: 3. Customers
+		lineageTag: f467dd6c-b605-568f-abb7-4fe3f83e61b5
+
+	/// Share of a cohort ordering again N months after its first-order month (cohort matrix).
+	measure 'Cohort Retention %' =
+			VAR MonthsAfter = SELECTEDVALUE ( fact_orders[months_since_first] )
+			VAR CohortMonth = SELECTEDVALUE ( dim_customer[cohort_month] )
+			VAR CohortCustomers = [Cohort Size]
+			VAR IsObservable =
+			    NOT ISBLANK ( MonthsAfter ) && NOT ISBLANK ( CohortMonth )
+			        && EDATE ( CohortMonth, MonthsAfter ) <= [Last Data Month]
+			RETURN
+			    IF ( IsObservable && CohortCustomers > 0, DIVIDE ( [Unique Customers] + 0, CohortCustomers ) )
+		formatString: 0.00%
+		displayFolder: 3. Customers
+		lineageTag: cebba7af-0413-5050-b029-e5e89a9a4749
+
+	/// Retained customers / customers in all cohorts where that month is observable.
+	measure 'Retention % (Customer-Weighted)' =
+			VAR MonthsAfter = SELECTEDVALUE ( fact_orders[months_since_first] )
+			VAR LastEligibleCohort = EDATE ( [Last Data Month], -MonthsAfter )
+			VAR EligibleCohorts =
+			    FILTER ( VALUES ( dim_customer[cohort_month] ), dim_customer[cohort_month] <= LastEligibleCohort )
+			VAR Retained = CALCULATE ( [Unique Customers], EligibleCohorts )
+			VAR Eligible = CALCULATE ( [Unique Customers], EligibleCohorts, fact_orders[months_since_first] = 0 )
+			RETURN
+			    IF ( NOT ISBLANK ( MonthsAfter ), DIVIDE ( Retained, Eligible ) )
+		formatString: 0.00%
+		displayFolder: 3. Customers
+		lineageTag: c5e11e41-126a-5dfa-bba2-f6721f0fde7f
+
+	/// Customer-weighted share ordering again in the calendar month after their first.
+	measure 'Month-1 Retention %' = CALCULATE ( [Retention % (Customer-Weighted)], fact_orders[months_since_first] = 1 )
+		formatString: 0.00%
+		displayFolder: 3. Customers
+		lineageTag: 03e8e856-d4c8-5e2d-801d-9e6468f504e5
+
+	/// Customer-weighted share ordering in the third month after their first.
+	measure 'Month-3 Retention %' = CALCULATE ( [Retention % (Customer-Weighted)], fact_orders[months_since_first] = 3 )
+		formatString: 0.00%
+		displayFolder: 3. Customers
+		lineageTag: aab55c50-8ded-5675-9eb4-2782b277cd29
+
+	/// Delivered after the promised date.
+	measure 'Late Orders' = CALCULATE ( [Total Orders], fact_orders[is_late] == 1 )
+		formatString: #,0
+		displayFolder: 4. Delivery & Experience
+		lineageTag: 06599394-4114-56b9-9ee1-d57d1235b76b
+
+	/// Delivered on or before the promised date.
+	measure 'On-Time Orders' = CALCULATE ( [Total Orders], fact_orders[is_late] == 0 )
+		formatString: #,0
+		displayFolder: 4. Delivery & Experience
+		lineageTag: d38e242a-1729-540c-8dc9-05c21197935a
+
+	/// Late / orders with a delivery date. Uses == so orders without a delivery date (BLANK) are not counted as on time.
+	measure 'Late Delivery Rate %' = DIVIDE ( [Late Orders] + 0, [Late Orders] + [On-Time Orders] )
+		formatString: 0.0%
+		displayFolder: 4. Delivery & Experience
+		lineageTag: edc5063d-7b6f-51f8-bd28-92437ff2dd5a
+
+	/// On time / orders with a delivery date.
+	measure 'On-Time Delivery Rate %' = DIVIDE ( [On-Time Orders] + 0, [Late Orders] + [On-Time Orders] )
+		formatString: 0.0%
+		displayFolder: 4. Delivery & Experience
+		lineageTag: f29c0386-cb4a-5a53-961f-c4980155deb8
+
+	/// Mean days from purchase to delivery.
+	measure 'Average Delivery Days' = AVERAGE ( fact_orders[delivery_days] )
+		formatString: 0.0
+		displayFolder: 4. Delivery & Experience
+		lineageTag: ab01c7b5-409e-5d31-9e74-be18d4987af1
+
+	/// Median days from purchase to delivery.
+	measure 'Median Delivery Days' = MEDIAN ( fact_orders[delivery_days] )
+		formatString: 0.0
+		displayFolder: 4. Delivery & Experience
+		lineageTag: 9e8d179e-696e-52df-9adb-25a47abb76d1
+
+	/// Mean days from purchase to the promised date.
+	measure 'Average Promised Days' = AVERAGE ( fact_orders[promised_days] )
+		formatString: 0.0
+		displayFolder: 4. Delivery & Experience
+		lineageTag: 6516eebd-0686-58e0-83e4-8e7d18dfec64
+
+	/// Mean days between delivery and the promised date (positive = early).
+	measure 'Avg Days Delivered Early' = - AVERAGE ( fact_orders[days_late] )
+		formatString: 0.0
+		displayFolder: 4. Delivery & Experience
+		lineageTag: f16480d1-fe59-5a40-b0f8-ee8a6abdd446
+
+	/// Mean review score of reviewed orders.
+	measure 'Average Review Score' = AVERAGE ( fact_orders[review_score] )
+		formatString: 0.00
+		displayFolder: 4. Delivery & Experience
+		lineageTag: 1031d145-4149-5e73-b72e-0584cd17fc70
+
+	/// Orders with a review.
+	measure 'Reviewed Orders' = COUNT ( fact_orders[review_score] )
+		formatString: #,0
+		displayFolder: 4. Delivery & Experience
+		lineageTag: 6d60d14d-465b-5f9e-8b2e-206552201941
+
+	/// 1-2 star reviews (blank scores excluded explicitly: in DAX, BLANK <= 2 is true).
+	measure 'Negative Reviews' = CALCULATE ( [Reviewed Orders], fact_orders[review_score] <= 2 && NOT ISBLANK ( fact_orders[review_score] ) )
+		formatString: #,0
+		displayFolder: 4. Delivery & Experience
+		lineageTag: 07c2a0e5-dc61-5a68-a514-8bad4349051a
+
+	/// 1-2 star reviews / reviewed orders.
+	measure 'Negative Review Rate %' = DIVIDE ( [Negative Reviews] + 0, [Reviewed Orders] )
+		formatString: 0.0%
+		displayFolder: 4. Delivery & Experience
+		lineageTag: 8da4eec6-3918-5513-a9f1-8cc9bcf045fa
+
+	measure 'Avg Review (On Time)' = CALCULATE ( [Average Review Score], fact_orders[is_late] == 0 )
+		formatString: 0.00
+		displayFolder: 4. Delivery & Experience
+		lineageTag: e7fb8c95-913b-5f14-aa41-1f05c599f767
+
+	measure 'Avg Review (Late)' = CALCULATE ( [Average Review Score], fact_orders[is_late] == 1 )
+		formatString: 0.00
+		displayFolder: 4. Delivery & Experience
+		lineageTag: 87f8bdd3-2423-58ba-bb40-292d029a0442
+
+	measure 'Negative Review Rate (On Time) %' = CALCULATE ( [Negative Review Rate %], fact_orders[is_late] == 0 )
+		formatString: 0.0%
+		displayFolder: 4. Delivery & Experience
+		lineageTag: e28c9b95-293f-5417-b381-47089988c8c4
+
+	measure 'Negative Review Rate (Late) %' = CALCULATE ( [Negative Review Rate %], fact_orders[is_late] == 1 )
+		formatString: 0.0%
+		displayFolder: 4. Delivery & Experience
+		lineageTag: 1fe16e4b-6ecf-5abf-9cd5-ca2f345ba022
+
+	/// Share of all 1-2 star reviews that come from late orders.
+	measure 'Late Share of Negative Reviews %' = DIVIDE ( CALCULATE ( [Negative Reviews], fact_orders[is_late] == 1 ), [Negative Reviews] )
+		formatString: 0.0%
+		displayFolder: 4. Delivery & Experience
+		lineageTag: bc12751e-93c7-544c-8137-0d0b0aff294f
+
+	measure 'Avg Freight per Order' = DIVIDE ( [Freight Revenue], [Total Orders] )
+		formatString: "R$"#,0.00
+		displayFolder: 4. Delivery & Experience
+		lineageTag: d9139203-f9d8-5fd0-9e3b-c7c9efd1423b
+
+	/// Bar colour: amber for late, blue otherwise.
+	measure 'Color Delivery Status' = SWITCH ( SELECTEDVALUE ( fact_orders[delivery_status] ), "Late", "#E8710A", "#1D4E89" )
+		displayFolder: 5. Formatting
+		lineageTag: 3f4db0d7-6878-5670-9024-c2dc4a7faa7f
+
+	column Dummy
+		dataType: string
+		isHidden
+		lineageTag: 0e6f420f-4ae4-5ce7-8c7b-b94c350ce3db
+		summarizeBy: none
+		sourceColumn: Dummy
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				#table(type table [Dummy = text], {})
+
+	annotation PBI_ResultType = Table
+

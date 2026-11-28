@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Revlytics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "6f55d92b-c41b-5b68-b8e2-af3678a6c8f6"
+  }
+}

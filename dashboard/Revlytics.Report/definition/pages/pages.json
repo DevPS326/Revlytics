@@ -1,0 +1,10 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "p1_executive_overview",
+    "p2_customer_retention",
+    "p3_product_revenue",
+    "p4_operations_experience"
+  ],
+  "activePageName": "p1_executive_overview"
+}

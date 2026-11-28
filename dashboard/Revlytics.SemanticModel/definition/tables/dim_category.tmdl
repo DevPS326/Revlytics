@@ -1,0 +1,54 @@
+/// One row per product category (73 + Uncategorised).
+table dim_category
+	lineageTag: 1c95cf58-545c-54ba-a408-43f5f30db5c2
+
+	/// Category key (English name from Olist)
+	column category
+		dataType: string
+		isHidden
+		lineageTag: 8fdf69c0-fc89-56c9-bce1-3407a9a6e660
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = User
+
+	/// Display name
+	column category_name
+		dataType: string
+		lineageTag: ac0df6ce-1ca7-5c50-9eb9-169eda6a5a8c
+		summarizeBy: none
+		sourceColumn: category_name
+
+		annotation SummarizationSetBy = User
+
+	/// Full-period revenue rank
+	column revenue_rank
+		dataType: int64
+		formatString: #,0
+		lineageTag: 48aac3d3-d4f1-592f-a03c-04566303a645
+		summarizeBy: none
+		sourceColumn: revenue_rank
+
+		annotation SummarizationSetBy = User
+
+	/// Core (top 80% of revenue) / Long tail / Uncategorised
+	column pareto_class
+		dataType: string
+		lineageTag: d9a7d6db-8fbc-5548-9944-ba17299639f0
+		summarizeBy: none
+		sourceColumn: pareto_class
+
+		annotation SummarizationSetBy = User
+
+	partition dim_category = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_category.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"category", type text}, {"category_name", type text}, {"revenue_rank", Int64.Type}, {"pareto_class", type text}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

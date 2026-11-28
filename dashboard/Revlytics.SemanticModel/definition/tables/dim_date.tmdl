@@ -1,0 +1,132 @@
+/// Calendar 2016-2018; marked as the model date table.
+table dim_date
+	dataCategory: Time
+	lineageTag: 210518ab-910c-55de-a174-8f520a7f2c2b
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 828ba185-e330-5fbc-a663-764a5b1dd033
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: c636f219-cdd6-50f4-8537-94ca14f938c2
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = User
+
+	column quarter
+		dataType: string
+		lineageTag: 3ede5a1f-86ec-54f0-8c4b-0eca8989d1b1
+		summarizeBy: none
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = User
+
+	column month_num
+		dataType: int64
+		isHidden
+		lineageTag: 557d71bf-7d81-597f-b697-8f82beb807f2
+		summarizeBy: none
+		sourceColumn: month_num
+
+		annotation SummarizationSetBy = User
+
+	column month_name
+		dataType: string
+		lineageTag: d774029f-3e05-531d-b914-0508a89bf527
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_num
+
+		annotation SummarizationSetBy = User
+
+	/// First day of the month (use on trend axes)
+	column month_start
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 4512b1f7-e26d-5308-97a8-a6433e610612
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column month_label
+		dataType: string
+		lineageTag: 428c3f13-b455-5ac2-9cea-5d78bd2056d8
+		summarizeBy: none
+		sourceColumn: month_label
+		sortByColumn: month_sort
+
+		annotation SummarizationSetBy = User
+
+	column month_sort
+		dataType: int64
+		isHidden
+		lineageTag: 4a6319e1-212b-5470-8c6c-5aaaa9ef038e
+		summarizeBy: none
+		sourceColumn: month_sort
+
+		annotation SummarizationSetBy = User
+
+	column day_of_week
+		dataType: string
+		lineageTag: c38aeec5-a2aa-5a62-b946-a20f76ec83c9
+		summarizeBy: none
+		sourceColumn: day_of_week
+		sortByColumn: day_of_week_num
+
+		annotation SummarizationSetBy = User
+
+	column day_of_week_num
+		dataType: int64
+		isHidden
+		lineageTag: fb5f577d-d172-5d57-ad87-e0000659e170
+		summarizeBy: none
+		sourceColumn: day_of_week_num
+
+		annotation SummarizationSetBy = User
+
+	column is_weekend
+		dataType: int64
+		formatString: #,0
+		lineageTag: 7c079739-2271-5886-afcb-d325d3d5b7f6
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = User
+
+	/// 1 for Jan 2017 - Aug 2018 (trend visuals)
+	column in_reporting_window
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: 78327951-69b0-50a6-ad75-dc21af3a2647
+		summarizeBy: none
+		sourceColumn: in_reporting_window
+
+		annotation SummarizationSetBy = User
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_date.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"date", type date}, {"year", Int64.Type}, {"quarter", type text}, {"month_num", Int64.Type}, {"month_name", type text}, {"month_start", type date}, {"month_label", type text}, {"month_sort", Int64.Type}, {"day_of_week", type text}, {"day_of_week_num", Int64.Type}, {"is_weekend", Int64.Type}, {"in_reporting_window", Int64.Type}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+
