@@ -352,5 +352,14 @@
   "Single Windows machine, single Power BI Desktop version; not a Power BI Service deployment.",
   "Historical public dataset (Olist, Sep 2016 - Aug 2018); observational findings, no intervention run, no realized uplift claimed.",
   "The DAX path reads the pandas star schema, so it validates measure logic; the SQL path independently validates the upstream transformations."
- ]
+ ],
+ "published_sha_map": {
+  "note": "Runs were recorded on local commits. The published branch replays the same commits without a Power BI Desktop-saved duplicate project that held a local folder path; every published tree equals its local counterpart apart from that excluded folder (final trees identical).",
+  "6cea19b": "a175a2c",
+  "81db5f6": "7d66c15",
+  "f4f637d": "e655a09",
+  "a220045": "ea6ca8f",
+  "a129399": "f9ba3e1",
+  "790f540": "e150990"
+ }
 }
