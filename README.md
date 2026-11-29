@@ -13,6 +13,8 @@ Brazilian Olist marketplace data, September 2016–August 2018. Project stack: P
 
 ## Portfolio release (verification proof)
 
+**Live web dashboard:** [revlytics-one.vercel.app](https://revlytics-one.vercel.app). It offers filterable executive, retention, product and delivery views, the order-risk experiment, and the 38-KPI lineage table. It is computed in the browser from aggregates that `web/scripts/build_data.py` checks against the reconciled KPIs before every build, and `web/tests/smoke.mjs` verifies it in a real browser. It is a web edition of the analysis, not a hosted Power BI report: the native report is `dashboard/Revlytics.pbip`.
+
 | What | Evidence |
 |---|---|
 | 38 dashboard KPIs computed by three separately written engines (pandas, PostgreSQL, DAX): 0 mismatches | [KPI reconciliation](docs/validation/kpi_reconciliation.md) · [Architecture](docs/portfolio/ARCHITECTURE.md) |
@@ -20,6 +22,7 @@ Brazilian Olist marketplace data, September 2016–August 2018. Project stack: P
 | Grain, join fan-out, duplicate-review, missing-data and referential-integrity tests, recomputed from raw tables | [`tests/test_data_quality.py`](tests/test_data_quality.py) |
 | KPI traceability from a dashboard number to raw rows, down to a single order | [`src/trace_kpi.py`](src/trace_kpi.py) |
 | Leakage-safe daily late-delivery ranking over 212 days: the model beat oldest-first (+0.28 precision@10) but tied a closest-promise rule, so the rule is recommended | [Experiment](docs/validation/order_risk_experiment.md) |
+| Live, filterable web dashboard whose full-scope figures equal the reconciled KPIs (smoke-tested in a browser) | [revlytics-one.vercel.app](https://revlytics-one.vercel.app) · [`web/`](web/) |
 | Walkthrough, reproduction steps and interview preparation | [Demo](docs/portfolio/DEMO.md) · [Interview defense](docs/portfolio/INTERVIEW_DEFENSE.md) · [Resume evidence](docs/portfolio/RESUME_EVIDENCE.md) |
 
 **Attribution.** Revlytics is designed and owned by its author (DevPS326). The November 2026 verification work was carried out with an AI coding assistant (Claude Code) under the author's direction and review: the fresh PostgreSQL and DAX reconciliation, tests, KPI traceability and the prioritisation experiment. Each claim above is tied to a script and a recorded run.

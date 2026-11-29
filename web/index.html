@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revlytics — Olist marketplace analytics (web dashboard)</title>
+<meta name="description" content="Interactive revenue, retention, product and delivery analytics for 96,478 Olist orders, with KPIs reconciled across pandas, PostgreSQL and Power BI DAX.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%232a78d6%27/%3E%3Cpath d=%27M3 12V8h2v4zm4 0V5h2v7zm4 0V3h2v9z%27 fill=%27white%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="viz-root">
+<header class="wrap top">
+  <div>
+    <p class="eyebrow">Revlytics · web dashboard</p>
+    <h1>Olist marketplace: revenue, retention and delivery</h1>
+    <p class="lede">96,478 delivered orders, Sep 2016 – Aug 2018. Every figure below is computed in your browser from aggregates of the validated pipeline. The full-scope values equal the KPIs reconciled across pandas, PostgreSQL and Power BI DAX.</p>
+    <p class="badge">This is a web edition built from the same validated outputs. The native Power BI report (PBIP source) and its freshly executed DAX check are in the repository; this page is <strong>not</strong> a hosted Power BI report.</p>
+  </div>
+</header>
+
+<nav class="wrap tabs" role="tablist" aria-label="Dashboard pages">
+  <button role="tab" aria-selected="true" data-tab="exec">Executive</button>
+  <button role="tab" aria-selected="false" data-tab="cust">Customers &amp; retention</button>
+  <button role="tab" aria-selected="false" data-tab="prod">Products</button>
+  <button role="tab" aria-selected="false" data-tab="ops">Delivery &amp; reviews</button>
+  <button role="tab" aria-selected="false" data-tab="exp">Decision experiment</button>
+  <button role="tab" aria-selected="false" data-tab="kpi">KPI definitions &amp; lineage</button>
+</nav>
+
+<section class="wrap filters" aria-label="Filters" id="filters">
+  <label>From <select id="f-from"></select></label>
+  <label>To <select id="f-to"></select></label>
+  <label>Region <select id="f-region"></select></label>
+  <label>State <select id="f-state"></select></label>
+  <label>Category <select id="f-cat"></select></label>
+  <button type="button" id="f-reset" class="ghost">Reset</button>
+  <p class="scope" id="scope-note"></p>
+</section>
+
+<main class="wrap">
+  <section id="tab-exec" role="tabpanel" aria-label="Executive">
+    <div class="tiles" id="exec-tiles"></div>
+    <div class="grid2">
+      <article class="card wide"><h2>Monthly revenue</h2><div class="chart" id="c-rev-month"></div><details><summary>Table view</summary><div id="t-rev-month"></div></details></article>
+      <article class="card wide"><h2>Average order value by month</h2><div class="chart short" id="c-aov-month"></div><details><summary>Table view</summary><div id="t-aov-month"></div></details></article>
+      <article class="card"><h2>Revenue share by customer region</h2><div class="chart" id="c-region"></div><details><summary>Table view</summary><div id="t-region"></div></details></article>
+      <article class="card"><h2>Top 10 categories by revenue</h2><div class="chart" id="c-topcat"></div><details><summary>Table view</summary><div id="t-topcat"></div></details></article>
+    </div>
+  </section>
+
+  <section id="tab-cust" role="tabpanel" aria-label="Customers and retention" hidden>
+    <p class="scope-banner">Customer metrics are full scope (all delivered orders); the filters do not apply because distinct customers cannot be summed across filtered cells.</p>
+    <div class="tiles" id="cust-tiles"></div>
+    <div class="grid2">
+      <article class="card"><h2>RFM segments: customers</h2><div class="chart" id="c-rfm-cust"></div><details><summary>Table view</summary><div id="t-rfm"></div></details></article>
+      <article class="card"><h2>RFM segments: share of lifetime revenue</h2><div class="chart" id="c-rfm-rev"></div></article>
+      <article class="card wide"><h2>Monthly cohorts: % of customers ordering again, by months since first order</h2><div id="c-cohort" class="heat-wrap"></div><p class="note">Month 0 (100%) omitted. Later cohorts have fewer observable months. Headline Month-1 retention is customer-weighted across eligible cohorts (0.48%).</p></article>
+    </div>
+  </section>
+
+  <section id="tab-prod" role="tabpanel" aria-label="Products" hidden>
+    <div class="tiles" id="prod-tiles"></div>
+    <div class="grid2">
+      <article class="card wide"><h2>Category Pareto: cumulative share of categorised revenue</h2><div class="chart" id="c-pareto"></div></article>
+      <article class="card wide"><h2>Categories</h2><input id="cat-search" type="search" placeholder="Search categories" aria-label="Search categories"><div id="t-cats" class="table-scroll"></div></article>
+    </div>
+  </section>
+
+  <section id="tab-ops" role="tabpanel" aria-label="Delivery and reviews" hidden>
+    <div class="tiles" id="ops-tiles"></div>
+    <div class="grid2">
+      <article class="card"><h2>Late-delivery rate by month</h2><div class="chart short" id="c-late-month"></div><details><summary>Table view</summary><div id="t-late-month"></div></details></article>
+      <article class="card"><h2>Average review score by month</h2><div class="chart short" id="c-review-month"></div></article>
+      <article class="card"><h2>Reviews: on-time vs late deliveries</h2><div class="chart short" id="c-ontime-late"></div><details><summary>Table view</summary><div id="t-ontime-late"></div></details></article>
+      <article class="card"><h2>Late-delivery rate by region</h2><div class="chart short" id="c-late-region"></div><details><summary>Table view</summary><div id="t-late-region"></div></details></article>
+    </div>
+  </section>
+
+  <section id="tab-exp" role="tabpanel" aria-label="Decision experiment" hidden>
+    <article class="card wide">
+      <h2>Which open orders should a support team check each day?</h2>
+      <p>The experiment covers 212 decision days, January – July 2018, with about 2,629 open orders a day. Each strategy flags the top K orders, and precision@K is the share of flagged orders that then arrived late. The logistic-regression risk model uses only information available before each day. It is compared with two simple rules.</p>
+      <div class="chart" id="c-exp"></div>
+      <div id="t-exp"></div>
+      <div id="exp-boot"></div>
+      <p class="decision" id="exp-decision"></p>
+      <details><summary>Leakage controls</summary><ul id="exp-leak"></ul></details>
+    </article>
+  </section>
+
+  <section id="tab-kpi" role="tabpanel" aria-label="KPI definitions and lineage" hidden>
+    <article class="card wide">
+      <h2>Lineage</h2>
+      <ol class="lineage">
+        <li><strong>Raw:</strong> nine Olist CSV tables (downloaded; never committed).</li>
+        <li><strong>Python:</strong> <code>src/data_pipeline.py</code> aggregates items and payments to one row per delivered order, keeps the latest review per order and identifies customers by <code>customer_unique_id</code>. <code>src/build_star_schema.py</code> builds fact_orders and four dimensions.</li>
+        <li><strong>PostgreSQL:</strong> <code>sql/01–03</code> load the raw CSVs and rebuild the star schema independently in SQL. <code>sql/05_kpi_checks.sql</code> computes the KPIs.</li>
+        <li><strong>Power BI:</strong> <code>dashboard/Revlytics.pbip</code> (TMDL model, 57 DAX measures). It was freshly refreshed and queried in Power BI Desktop 2.153 by <code>scripts/powerbi/refresh_and_export_dax.ps1</code>.</li>
+        <li><strong>Reconciliation:</strong> <code>src/validate_kpis.py --sql</code> compares pandas, PostgreSQL and DAX and exits non-zero on any mismatch.</li>
+        <li><strong>This page:</strong> <code>web/scripts/build_data.py</code> aggregates fact_orders by month × state × category. It refuses to build unless the KPIs recomputed from those aggregates equal the reconciled values.</li>
+      </ol>
+      <p id="kpi-prov" class="note"></p>
+    </article>
+    <article class="card wide"><h2>Three-engine reconciliation (38 KPIs)</h2><input id="kpi-search" type="search" placeholder="Search KPIs" aria-label="Search KPIs"><div id="t-recon" class="table-scroll"></div></article>
+    <article class="card wide"><h2>KPI dictionary</h2><div id="t-dict"></div></article>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Data: <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce">Brazilian E-Commerce Public Dataset by Olist</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Only aggregates are served here. These are observational findings from a historical public dataset: no intervention was run, and no business uplift is claimed. Source: <a href="https://github.com/DevPS326/Revlytics/tree/portfolio/revlytics-release">github.com/DevPS326/Revlytics</a>.</p>
+</footer>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+</div>
+<script src="app.js" defer></script>
+</body>
+</html>
